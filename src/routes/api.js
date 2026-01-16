@@ -1,0 +1,115 @@
+const express = require('express');
+const router = express.Router();
+
+// Middleware
+const { authMiddleware, adminOnly } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+
+// Controllers
+const { register, login, me, updatePassword } = require('../controllers/authController');
+const { getProfile, updateProfile } = require('../controllers/profileController');
+const { getNews, getNewsById, createNews, updateNews, deleteNews } = require('../controllers/newsController');
+const { getProducts, getProductById, createProduct, updateProduct, deleteProduct } = require('../controllers/productController');
+const { uploadFile, uploadMultiple, deleteFile } = require('../controllers/uploadController');
+
+const {
+    getTourism, getTourismById, createTourism, updateTourism, deleteTourism,
+    getOfficials, getOfficialById, createOfficial, updateOfficial, deleteOfficial,
+    getFacilities, createFacility, updateFacility, deleteFacility,
+    getGallery, createGallery, updateGallery, deleteGallery,
+    getCommodities, createCommodity, updateCommodity, deleteCommodity
+} = require('../controllers/dataController');
+const {
+    getDemographics, updateDemographics,
+    getGeography, updateGeography,
+    getJorongs, createJorong, updateJorong, deleteJorong,
+    getMissions, createMission, updateMission, deleteMission,
+    getAssets, createAsset, updateAsset, deleteAsset
+} = require('../controllers/additionalController');
+
+// ===== AUTH ROUTES =====
+router.post('/auth/register', register);
+router.post('/auth/login', login);
+router.get('/auth/me', authMiddleware, me);
+router.put('/auth/password', authMiddleware, updatePassword);
+
+// ===== PROFILE =====
+router.get('/profile', getProfile);
+router.put('/profile/:id', authMiddleware, updateProfile);
+
+// ===== DEMOGRAPHICS & GEOGRAPHY =====
+router.get('/demographics', getDemographics);
+router.put('/demographics/:id', authMiddleware, updateDemographics);
+router.get('/geography', getGeography);
+router.put('/geography/:id', authMiddleware, updateGeography);
+
+// ===== JORONG =====
+router.get('/jorongs', getJorongs);
+router.post('/jorongs', authMiddleware, createJorong);
+router.put('/jorongs/:id', authMiddleware, updateJorong);
+router.delete('/jorongs/:id', authMiddleware, deleteJorong);
+
+// ===== MISSIONS =====
+router.get('/missions', getMissions);
+router.post('/missions', authMiddleware, createMission);
+router.put('/missions/:id', authMiddleware, updateMission);
+router.delete('/missions/:id', authMiddleware, deleteMission);
+
+// ===== TOURISM =====
+router.get('/tourism', getTourism);
+router.get('/tourism/:id', getTourismById);
+router.post('/tourism', authMiddleware, createTourism);
+router.put('/tourism/:id', authMiddleware, updateTourism);
+router.delete('/tourism/:id', authMiddleware, deleteTourism);
+
+// ===== OFFICIALS =====
+router.get('/officials', getOfficials);
+router.get('/officials/:id', getOfficialById);
+router.post('/officials', authMiddleware, createOfficial);
+router.put('/officials/:id', authMiddleware, updateOfficial);
+router.delete('/officials/:id', authMiddleware, deleteOfficial);
+
+// ===== FACILITIES =====
+router.get('/facilities', getFacilities);
+router.post('/facilities', authMiddleware, createFacility);
+router.put('/facilities/:id', authMiddleware, updateFacility);
+router.delete('/facilities/:id', authMiddleware, deleteFacility);
+
+// ===== COMMODITIES =====
+router.get('/commodities', getCommodities);
+router.post('/commodities', authMiddleware, createCommodity);
+router.put('/commodities/:id', authMiddleware, updateCommodity);
+router.delete('/commodities/:id', authMiddleware, deleteCommodity);
+
+// ===== GALLERY =====
+router.get('/gallery', getGallery);
+router.post('/gallery', authMiddleware, createGallery);
+router.put('/gallery/:id', authMiddleware, updateGallery);
+router.delete('/gallery/:id', authMiddleware, deleteGallery);
+
+// ===== ASSETS =====
+router.get('/assets', getAssets);
+router.post('/assets', authMiddleware, createAsset);
+router.put('/assets/:id', authMiddleware, updateAsset);
+router.delete('/assets/:id', authMiddleware, deleteAsset);
+
+// ===== NEWS =====
+router.get('/news', getNews);
+router.get('/news/:id', getNewsById);
+router.post('/news', authMiddleware, createNews);
+router.put('/news/:id', authMiddleware, updateNews);
+router.delete('/news/:id', authMiddleware, deleteNews);
+
+// ===== PRODUCTS =====
+router.get('/products', getProducts);
+router.get('/products/:id', getProductById);
+router.post('/products', authMiddleware, createProduct);
+router.put('/products/:id', authMiddleware, updateProduct);
+router.delete('/products/:id', authMiddleware, deleteProduct);
+
+// ===== UPLOAD =====
+router.post('/upload', authMiddleware, upload.single('file'), uploadFile);
+router.post('/upload/multiple', authMiddleware, upload.array('files', 10), uploadMultiple);
+router.delete('/upload/:type/:filename', authMiddleware, deleteFile);
+
+module.exports = router;
