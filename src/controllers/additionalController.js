@@ -16,7 +16,19 @@ const getDemographics = async (req, res) => {
         });
 
         if (!demographics) {
-            return res.status(404).json({ error: 'Demographics not found' });
+            // Return empty data instead of 404
+            return res.json({
+                id: null,
+                year: new Date().getFullYear(),
+                totalPopulation: 0,
+                totalFamilies: 0,
+                maleCount: 0,
+                femaleCount: 0,
+                ageGroups: [],
+                education: [],
+                jobs: [],
+                religion: []
+            });
         }
 
         const formatted = {
@@ -24,7 +36,8 @@ const getDemographics = async (req, res) => {
             year: demographics.year,
             totalPopulation: demographics.totalPopulation,
             totalFamilies: demographics.totalFamilies,
-            gender: { male: demographics.maleCount, female: demographics.femaleCount },
+            maleCount: demographics.maleCount,
+            femaleCount: demographics.femaleCount,
             ageGroups: demographics.details.filter(d => d.category === 'age'),
             education: demographics.details.filter(d => d.category === 'education'),
             jobs: demographics.details.filter(d => d.category === 'job'),
@@ -33,6 +46,7 @@ const getDemographics = async (req, res) => {
 
         res.json(formatted);
     } catch (error) {
+        console.error('getDemographics error:', error);
         res.status(500).json({ error: 'Server error' });
     }
 };
@@ -64,9 +78,21 @@ const getGeography = async (req, res) => {
             }
         });
 
-        if (!geography) return res.status(404).json({ error: 'Not found' });
-        res.json(geography);
+        if (!geography) {
+            // Return empty data instead of 404
+            return res.json({
+                id: null,
+                totalArea: 0,
+                boundaryNorth: '',
+                boundarySouth: '',
+                boundaryWest: '',
+                boundaryEast: ''
+            });
+        }
+        // Use serializeData to handle BigInt fields in nagari
+        res.json(serializeData(geography));
     } catch (error) {
+        console.error('getGeography error:', error);
         res.status(500).json({ error: 'Server error' });
     }
 };

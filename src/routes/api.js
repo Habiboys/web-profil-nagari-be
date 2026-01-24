@@ -20,12 +20,18 @@ const {
     getCommodities, createCommodity, updateCommodity, deleteCommodity
 } = require('../controllers/dataController');
 const {
+    getPotensi, getPotensiById, createPotensi, updatePotensi, deletePotensi
+} = require('../controllers/potensiController');
+const {
     getDemographics, updateDemographics,
     getGeography, updateGeography,
     getJorongs, createJorong, updateJorong, deleteJorong,
     getMissions, createMission, updateMission, deleteMission,
     getAssets, createAsset, updateAsset, deleteAsset
 } = require('../controllers/additionalController');
+const {
+    getAllMedia, getMediaById, uploadMedia, updateMedia, deleteMedia, bulkDeleteMedia
+} = require('../controllers/mediaController');
 
 // ===== AUTH ROUTES =====
 router.post('/auth/register', register);
@@ -93,6 +99,13 @@ router.post('/assets', authMiddleware, createAsset);
 router.put('/assets/:id', authMiddleware, updateAsset);
 router.delete('/assets/:id', authMiddleware, deleteAsset);
 
+// ===== POTENSI =====
+router.get('/potensi', getPotensi);
+router.get('/potensi/:id', getPotensiById);
+router.post('/potensi', authMiddleware, createPotensi);
+router.put('/potensi/:id', authMiddleware, updatePotensi);
+router.delete('/potensi/:id', authMiddleware, deletePotensi);
+
 // ===== NEWS =====
 router.get('/news', getNews);
 router.get('/news/:id', getNewsById);
@@ -111,5 +124,13 @@ router.delete('/products/:id', authMiddleware, deleteProduct);
 router.post('/upload', authMiddleware, upload.single('file'), uploadFile);
 router.post('/upload/multiple', authMiddleware, upload.array('files', 10), uploadMultiple);
 router.delete('/upload/:type/:filename', authMiddleware, deleteFile);
+
+// ===== MEDIA LIBRARY =====
+router.get('/media', getAllMedia);
+router.get('/media/:id', getMediaById);
+router.post('/media', authMiddleware, upload.single('file'), uploadMedia);
+router.put('/media/:id', authMiddleware, updateMedia);
+router.delete('/media/:id', authMiddleware, deleteMedia);
+router.post('/media/bulk-delete', authMiddleware, bulkDeleteMedia);
 
 module.exports = router;

@@ -36,6 +36,7 @@ model NagariProfile {
   demographics  Demographics[]
   facilities    Facility[]
   tourisms      Tourism[]
+  potensis      Potensi[]
   commodities   Commodity[]
   officials     Official[]
   news          News[]
@@ -177,6 +178,21 @@ model Tourism {
   @@map("tourisms")
 }
 
+// ===== POTENSI NAGARI =====
+model Potensi {
+  id          Int     @id @default(autoincrement())
+  nagariId    Int     @map("nagari_id")
+  title       String  @db.VarChar(100)
+  category    String  @db.VarChar(50)
+  description String? @db.Text
+  image       String? @db.VarChar(255)
+  order       Int     @default(0)
+
+  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
+
+  @@map("potensis")
+}
+
 // ===== KOMODITAS EKONOMI =====
 model Commodity {
   id         Int     @id @default(autoincrement())
@@ -300,4 +316,17 @@ model User {
   news News[]
 
   @@map("users")
+}
+
+// ===== MEDIA LIBRARY =====
+model Media {
+  id        Int      @id @default(autoincrement())
+  filename  String   @db.VarChar(255)
+  path      String   @db.VarChar(500)
+  mimetype  String   @db.VarChar(50)
+  size      Int
+  alt       String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("media")
 }
