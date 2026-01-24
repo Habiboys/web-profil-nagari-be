@@ -126,8 +126,8 @@ router.post('/upload/multiple', authMiddleware, upload.array('files', 10), uploa
 router.delete('/upload/:type/:filename', authMiddleware, deleteFile);
 
 // ===== MEDIA LIBRARY =====
-router.get('/media', getAllMedia);
-router.get('/media/:id', getMediaById);
+router.get('/media', authMiddleware, getAllMedia);
+router.get('/media/:id', authMiddleware, getMediaById);
 router.post('/media', authMiddleware, upload.single('file'), uploadMedia);
 router.put('/media/:id', authMiddleware, updateMedia);
 router.delete('/media/:id', authMiddleware, deleteMedia);
