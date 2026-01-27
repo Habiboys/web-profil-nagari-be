@@ -70,13 +70,7 @@ const updateDemographics = async (req, res) => {
 // Get geography data
 const getGeography = async (req, res) => {
     try {
-        const geography = await prisma.geography.findFirst({
-            include: {
-                nagari: {
-                    include: { jorongs: { include: { landUses: true } } }
-                }
-            }
-        });
+        const geography = await prisma.geography.findFirst();
 
         if (!geography) {
             // Return empty data instead of 404
@@ -89,8 +83,16 @@ const getGeography = async (req, res) => {
                 boundaryEast: ''
             });
         }
-        // Use serializeData to handle BigInt fields in nagari
-        res.json(serializeData(geography));
+
+        // Fetch jorongs with land uses separately
+        const jorongs = await prisma.jorong.findMany({
+            include: { landUses: true }
+        });
+
+        res.json(serializeData({
+            ...geography,
+            jorongs
+        }));
     } catch (error) {
         console.error('getGeography error:', error);
         res.status(500).json({ error: 'Server error' });
@@ -122,20 +124,39 @@ const getJorongs = async (req, res) => {
 
 const createJorong = async (req, res) => {
     try {
-        const jorong = await prisma.jorong.create({ data: req.body });
+        const { name, area, distance, description } = req.body;
+        const jorong = await prisma.jorong.create({
+            data: {
+                name,
+                area: parseFloat(area) || 0,
+                distance,
+                description
+            }
+        });
         res.status(201).json(jorong);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('createJorong error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const updateJorong = async (req, res) => {
     try {
         const { id } = req.params;
-        const jorong = await prisma.jorong.update({ where: { id: parseInt(id) }, data: req.body });
+        const { name, area, distance, description } = req.body;
+        const jorong = await prisma.jorong.update({
+            where: { id: parseInt(id) },
+            data: {
+                name,
+                area: parseFloat(area) || 0,
+                distance,
+                description
+            }
+        });
         res.json(jorong);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateJorong error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -145,7 +166,8 @@ const deleteJorong = async (req, res) => {
         await prisma.jorong.delete({ where: { id: parseInt(id) } });
         res.json({ message: 'Deleted' });
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('deleteJorong error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -161,20 +183,35 @@ const getMissions = async (req, res) => {
 
 const createMission = async (req, res) => {
     try {
-        const mission = await prisma.mission.create({ data: req.body });
+        const { order, content } = req.body;
+        const mission = await prisma.mission.create({
+            data: {
+                order: parseInt(order) || 0,
+                content
+            }
+        });
         res.status(201).json(mission);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('createMission error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const updateMission = async (req, res) => {
     try {
         const { id } = req.params;
-        const mission = await prisma.mission.update({ where: { id: parseInt(id) }, data: req.body });
+        const { order, content } = req.body;
+        const mission = await prisma.mission.update({
+            where: { id: parseInt(id) },
+            data: {
+                order: parseInt(order) || 0,
+                content
+            }
+        });
         res.json(mission);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateMission error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -184,7 +221,8 @@ const deleteMission = async (req, res) => {
         await prisma.mission.delete({ where: { id: parseInt(id) } });
         res.json({ message: 'Deleted' });
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('deleteMission error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -200,20 +238,39 @@ const getAssets = async (req, res) => {
 
 const createAsset = async (req, res) => {
     try {
-        const asset = await prisma.infrastructureAsset.create({ data: req.body });
+        const { name, category, value, year } = req.body;
+        const asset = await prisma.infrastructureAsset.create({
+            data: {
+                name: name || '',
+                category,
+                value: BigInt(value || 0),
+                year: parseInt(year)
+            }
+        });
         res.status(201).json(serializeData(asset));
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('createAsset error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const updateAsset = async (req, res) => {
     try {
         const { id } = req.params;
-        const asset = await prisma.infrastructureAsset.update({ where: { id: parseInt(id) }, data: req.body });
+        const { name, category, value, year } = req.body;
+        const asset = await prisma.infrastructureAsset.update({
+            where: { id: parseInt(id) },
+            data: {
+                name: name || '',
+                category,
+                value: BigInt(value || 0),
+                year: parseInt(year)
+            }
+        });
         res.json(serializeData(asset));
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateAsset error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 

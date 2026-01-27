@@ -56,14 +56,24 @@ const getProductById = async (req, res) => {
 // Create product
 const createProduct = async (req, res) => {
     try {
+        console.log('createProduct Body:', req.body);
+        const { name, description, price, seller, image, category } = req.body;
+
         const product = await prisma.product.create({
-            data: req.body
+            data: {
+                name,
+                description,
+                price,
+                sellerName: seller,
+                image,
+                category
+            }
         });
 
         res.status(201).json(product);
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Server error' });
+        console.error('createProduct Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -71,16 +81,25 @@ const createProduct = async (req, res) => {
 const updateProduct = async (req, res) => {
     try {
         const { id } = req.params;
+        console.log('updateProduct Body:', req.body);
+        const { name, description, price, seller, image, category } = req.body;
 
         const product = await prisma.product.update({
             where: { id: parseInt(id) },
-            data: req.body
+            data: {
+                name,
+                description,
+                price,
+                sellerName: seller,
+                image,
+                category
+            }
         });
 
         res.json(product);
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateProduct Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 

@@ -6,7 +6,8 @@ const getTourism = async (req, res) => {
         const tourism = await prisma.tourism.findMany();
         res.json(tourism);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('getTourism Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -17,26 +18,55 @@ const getTourismById = async (req, res) => {
         if (!tourism) return res.status(404).json({ error: 'Not found' });
         res.json(tourism);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('getTourismById Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const createTourism = async (req, res) => {
     try {
-        const tourism = await prisma.tourism.create({ data: req.body });
+        // Log incoming body for debugging
+        console.log('createTourism Body:', req.body);
+
+        const { name, description, image, category, location } = req.body;
+
+        const tourism = await prisma.tourism.create({
+            data: {
+                name,
+                description,
+                image,
+                category,
+                location
+            }
+        });
         res.status(201).json(tourism);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('createTourism Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const updateTourism = async (req, res) => {
     try {
         const { id } = req.params;
-        const tourism = await prisma.tourism.update({ where: { id: parseInt(id) }, data: req.body });
+        const { name, description, image, category, location } = req.body;
+
+        console.log('updateTourism Body:', req.body);
+
+        const tourism = await prisma.tourism.update({
+            where: { id: parseInt(id) },
+            data: {
+                name,
+                description,
+                image,
+                category,
+                location
+            }
+        });
         res.json(tourism);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateTourism Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -46,7 +76,8 @@ const deleteTourism = async (req, res) => {
         await prisma.tourism.delete({ where: { id: parseInt(id) } });
         res.json({ message: 'Deleted' });
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('deleteTourism Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -81,7 +112,10 @@ const getOfficialById = async (req, res) => {
 
 const createOfficial = async (req, res) => {
     try {
-        const official = await prisma.official.create({ data: req.body });
+        const { name, position, image, parentId, order } = req.body;
+        const official = await prisma.official.create({
+            data: { name, position, image, parentId, order }
+        });
         res.status(201).json(official);
     } catch (error) {
         res.status(500).json({ error: 'Server error' });
@@ -122,20 +156,44 @@ const getFacilities = async (req, res) => {
 
 const createFacility = async (req, res) => {
     try {
-        const facility = await prisma.facility.create({ data: req.body });
+        const { category, type, count, description } = req.body;
+        // frontend sends 'description' but schema uses 'note'. Map it if needed.
+        // Checking schema... it has 'note' String? @db.Text.
+        // I'll map description from FE to note in BE.
+
+        const facility = await prisma.facility.create({
+            data: {
+                category,
+                type,
+                count: parseInt(count),
+                note: description // Map description to note
+            }
+        });
         res.status(201).json(facility);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('createFacility Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const updateFacility = async (req, res) => {
     try {
         const { id } = req.params;
-        const facility = await prisma.facility.update({ where: { id: parseInt(id) }, data: req.body });
+        const { category, type, count, description } = req.body;
+
+        const facility = await prisma.facility.update({
+            where: { id: parseInt(id) },
+            data: {
+                category,
+                type,
+                count: parseInt(count),
+                note: description
+            }
+        });
         res.json(facility);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateFacility Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -161,20 +219,41 @@ const getGallery = async (req, res) => {
 
 const createGallery = async (req, res) => {
     try {
-        const gallery = await prisma.gallery.create({ data: req.body });
+        const { title, image, category, order } = req.body;
+
+        const gallery = await prisma.gallery.create({
+            data: {
+                title,
+                image,
+                category,
+                order: parseInt(order) || 0
+            }
+        });
         res.status(201).json(gallery);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('createGallery Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const updateGallery = async (req, res) => {
     try {
         const { id } = req.params;
-        const gallery = await prisma.gallery.update({ where: { id: parseInt(id) }, data: req.body });
+        const { title, image, category, order } = req.body;
+
+        const gallery = await prisma.gallery.update({
+            where: { id: parseInt(id) },
+            data: {
+                title,
+                image,
+                category,
+                order: parseInt(order) || 0
+            }
+        });
         res.json(gallery);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateGallery Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
@@ -200,20 +279,41 @@ const getCommodities = async (req, res) => {
 
 const createCommodity = async (req, res) => {
     try {
-        const commodity = await prisma.commodity.create({ data: req.body });
+        const { name, area, production, price } = req.body;
+
+        const commodity = await prisma.commodity.create({
+            data: {
+                name,
+                area: parseFloat(area) || 0,
+                production,
+                price
+            }
+        });
         res.status(201).json(commodity);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('createCommodity Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 
 const updateCommodity = async (req, res) => {
     try {
         const { id } = req.params;
-        const commodity = await prisma.commodity.update({ where: { id: parseInt(id) }, data: req.body });
+        const { name, area, production, price } = req.body;
+
+        const commodity = await prisma.commodity.update({
+            where: { id: parseInt(id) },
+            data: {
+                name,
+                area: parseFloat(area) || 0,
+                production,
+                price
+            }
+        });
         res.json(commodity);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        console.error('updateCommodity Error:', error);
+        res.status(500).json({ error: 'Server error', details: error.message });
     }
 };
 

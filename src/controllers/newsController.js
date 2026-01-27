@@ -55,7 +55,7 @@ const getNewsById = async (req, res) => {
 // Create news
 const createNews = async (req, res) => {
     try {
-        const { title, content, summary, image, category, nagariId } = req.body;
+        const { title, content, summary, image, category } = req.body;
         const slug = title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
         const news = await prisma.news.create({
@@ -66,7 +66,6 @@ const createNews = async (req, res) => {
                 summary,
                 image,
                 category,
-                nagariId: parseInt(nagariId),
                 publishedAt: new Date()
             }
         });

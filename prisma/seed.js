@@ -20,7 +20,7 @@ async function main() {
 
     // ===== CREATE NAGARI PROFILE =====
     console.log('🏘️ Creating Nagari Profile...');
-    const nagari = await prisma.nagariProfile.create({
+    await prisma.nagariProfile.create({
         data: {
             name: "Nagari Talang Anau",
             kabupaten: "Kabupaten Lima Puluh Kota",
@@ -53,7 +53,7 @@ async function main() {
 
     for (let i = 0; i < missions.length; i++) {
         await prisma.mission.create({
-            data: { nagariId: nagari.id, order: i + 1, content: missions[i] }
+            data: { order: i + 1, content: missions[i] }
         });
     }
 
@@ -67,7 +67,7 @@ async function main() {
 
     for (const j of jorongs) {
         await prisma.jorong.create({
-            data: { nagariId: nagari.id, ...j }
+            data: { ...j }
         });
     }
 
@@ -75,7 +75,6 @@ async function main() {
     console.log('🗺️ Creating Geography...');
     await prisma.geography.create({
         data: {
-            nagariId: nagari.id,
             boundaryNorth: "Nagari Sungai Naning, Kecamatan Bukik Barisan",
             boundarySouth: "Nagari Pandam Gadang, Kecamatan Gunuang Omeh",
             boundaryWest: "Nagari Koto Tinggi, Kecamatan Gunuang Omeh",
@@ -92,7 +91,6 @@ async function main() {
     console.log('📊 Creating Demographics...');
     const demographics = await prisma.demographics.create({
         data: {
-            nagariId: nagari.id,
             year: 2025,
             totalPopulation: 2037,
             totalFamilies: 748,
@@ -120,49 +118,49 @@ async function main() {
 
     // Level 0: Wali Nagari
     const waliNagari = await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Nusda Anandes, S.Pd", position: "Wali Nagari", order: 1, image: "https://placehold.co/150" }
+        data: { name: "Nusda Anandes, S.Pd", position: "Wali Nagari", order: 1, image: "https://placehold.co/150" }
     });
 
     // Level 1: LPM, BAMUS, Sekretaris (parent = Wali Nagari)
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "-", position: "LPM", order: 2, parentId: waliNagari.id }
+        data: { name: "-", position: "LPM", order: 2, parentId: waliNagari.id }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "-", position: "BAMUS", order: 3, parentId: waliNagari.id }
+        data: { name: "-", position: "BAMUS", order: 3, parentId: waliNagari.id }
     });
     const sekretaris = await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Nurina Witria", position: "Sekretaris Nagari", order: 4, parentId: waliNagari.id, image: "https://placehold.co/150" }
+        data: { name: "Nurina Witria", position: "Sekretaris Nagari", order: 4, parentId: waliNagari.id, image: "https://placehold.co/150" }
     });
 
     // Level 2: KASI dan KAUR (parent = Sekretaris)
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Febi Oktaviana, S.Pd", position: "Kasi Pemerintahan", order: 5, parentId: sekretaris.id }
+        data: { name: "Febi Oktaviana, S.Pd", position: "Kasi Pemerintahan", order: 5, parentId: sekretaris.id }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Aspel Musli", position: "Kasi Kesejahteraan", order: 6, parentId: sekretaris.id }
+        data: { name: "Aspel Musli", position: "Kasi Kesejahteraan", order: 6, parentId: sekretaris.id }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "-", position: "Kasi Pelayanan", order: 7, parentId: sekretaris.id }
+        data: { name: "-", position: "Kasi Pelayanan", order: 7, parentId: sekretaris.id }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "-", position: "Kaur Tata Usaha dan Umum", order: 8, parentId: sekretaris.id }
+        data: { name: "-", position: "Kaur Tata Usaha dan Umum", order: 8, parentId: sekretaris.id }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Desi Vehira Ningsh", position: "Kaur Keuangan", order: 9, parentId: sekretaris.id }
+        data: { name: "Desi Vehira Ningsh", position: "Kaur Keuangan", order: 9, parentId: sekretaris.id }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Nono Kurnia Fairus, M.M", position: "Kaur Perencanaan", order: 10, parentId: sekretaris.id }
+        data: { name: "Nono Kurnia Fairus, M.M", position: "Kaur Perencanaan", order: 10, parentId: sekretaris.id }
     });
 
     // Kepala Jorong
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Ahyadi Davitra, S.T", position: "Kepala Jorong Talang Anau", order: 11 }
+        data: { name: "Ahyadi Davitra, S.T", position: "Kepala Jorong Talang Anau", order: 11 }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Akhda Andespa", position: "Kepala Jorong Simpang Padang", order: 12 }
+        data: { name: "Akhda Andespa", position: "Kepala Jorong Simpang Padang", order: 12 }
     });
     await prisma.official.create({
-        data: { nagariId: nagari.id, name: "Fauzi Marjidan", position: "Kepala Jorong Luak Begak", order: 13 }
+        data: { name: "Fauzi Marjidan", position: "Kepala Jorong Luak Begak", order: 13 }
     });
 
     // ===== FACILITIES =====
@@ -182,7 +180,7 @@ async function main() {
 
     for (const f of facilities) {
         await prisma.facility.create({
-            data: { nagariId: nagari.id, ...f }
+            data: { ...f }
         });
     }
 
@@ -198,22 +196,22 @@ async function main() {
 
     for (const c of commodities) {
         await prisma.commodity.create({
-            data: { nagariId: nagari.id, ...c }
+            data: { ...c }
         });
     }
 
     // ===== TOURISM =====
     console.log('🏔️ Creating Tourism...');
     const tourisms = [
-        { name: "Talempong Batu", description: "Situs bersejarah talempong batu", category: "Sejarah" },
-        { name: "Puncak Nagata", description: "Wisata alam puncak dengan pemandangan indah", category: "Alam" },
-        { name: "Ngalau Luak Begak", description: "Wisata gua alam di Luak Begak", category: "Alam" },
-        { name: "Wisata Agro Kebun Jeruk", description: "Agrowisata kebun jeruk Jesigo", category: "Agrowisata" }
+        { name: "Talempong Batu", description: "Situs bersejarah talempong batu", category: "Sejarah", location: "Jorong Talang Anau" },
+        { name: "Puncak Nagata", description: "Wisata alam puncak dengan pemandangan indah", category: "Alam", location: "Jorong Simpang Padang" },
+        { name: "Ngalau Luak Begak", description: "Wisata gua alam di Luak Begak", category: "Alam", location: "Jorong Luak Begak" },
+        { name: "Wisata Agro Kebun Jeruk", description: "Agrowisata kebun jeruk Jesigo", category: "Agrowisata", location: "Talang Anau" }
     ];
 
     for (const t of tourisms) {
         await prisma.tourism.create({
-            data: { nagariId: nagari.id, image: "https://placehold.co/400x300", ...t }
+            data: { image: "https://placehold.co/400x300", ...t }
         });
     }
 
@@ -228,7 +226,7 @@ async function main() {
 
     for (const g of galleries) {
         await prisma.gallery.create({
-            data: { nagariId: nagari.id, image: "https://placehold.co/400x300", ...g }
+            data: { image: "https://placehold.co/400x300", ...g }
         });
     }
 
@@ -242,7 +240,7 @@ async function main() {
 
     for (const p of products) {
         await prisma.product.create({
-            data: { nagariId: nagari.id, image: "https://placehold.co/200", ...p }
+            data: { image: "https://placehold.co/200", ...p }
         });
     }
 
@@ -257,7 +255,6 @@ async function main() {
     for (const n of news) {
         await prisma.news.create({
             data: {
-                nagariId: nagari.id,
                 title: n.title,
                 slug: n.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''),
                 content: `<p>${n.summary}</p>`,
@@ -281,7 +278,7 @@ async function main() {
 
     for (const a of assets) {
         await prisma.infrastructureAsset.create({
-            data: { nagariId: nagari.id, ...a }
+            data: { ...a }
         });
     }
 

@@ -36,7 +36,6 @@ const createPotensi = async (req, res) => {
         const { title, category, description, image, order } = req.body;
         const potensi = await prisma.potensi.create({
             data: {
-                nagariId: 1, // Default nagari
                 title,
                 category,
                 description,

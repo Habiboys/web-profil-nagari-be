@@ -7,41 +7,77 @@ const serializeData = (data) => {
     ));
 };
 
-// Get profile with all related data
+// Get profile (only one profile exists)
 const getProfile = async (req, res) => {
     try {
-        const profile = await prisma.nagariProfile.findFirst({
-            include: {
-                missions: { orderBy: { order: 'asc' } },
-                historyVersions: true,
-            }
-        });
+        let profile = await prisma.nagariProfile.findFirst();
 
+        // If no profile exists, create a default one
         if (!profile) {
-            return res.status(404).json({ error: 'Profile not found' });
+            profile = await prisma.nagariProfile.create({
+                data: {
+                    name: 'Nagari Talang Anau',
+                    kabupaten: 'Lima Puluh Kota',
+                    kecamatan: 'Gunuang Omeh',
+                    address: '-',
+                    vision: '-'
+                }
+            });
         }
 
-        res.json(serializeData(profile));
+        // Fetch related data
+        const missions = await prisma.mission.findMany({ orderBy: { order: 'asc' } });
+        const historyVersions = await prisma.historyVersion.findMany();
+
+        res.json(serializeData({
+            ...profile,
+            missions,
+            historyVersions
+        }));
     } catch (error) {
-        console.error(error);
+        console.error('getProfile error:', error);
         res.status(500).json({ error: 'Server error' });
     }
 };
 
-// Update profile
+// Update profile (upsert - create if not exists, update if exists)
 const updateProfile = async (req, res) => {
     try {
-        const { id } = req.params;
         const data = req.body;
 
-        const profile = await prisma.nagariProfile.update({
-            where: { id: parseInt(id) },
-            data
-        });
+        // Find the existing profile first
+        const existingProfile = await prisma.nagariProfile.findFirst();
 
-        res.json(profile);
+        let profile;
+        if (existingProfile) {
+            // Update existing profile
+            profile = await prisma.nagariProfile.update({
+                where: { id: existingProfile.id },
+                data
+            });
+        } else {
+            // Create new profile with the data
+            profile = await prisma.nagariProfile.create({
+                data: {
+                    name: data.name || 'Nagari',
+                    kabupaten: data.kabupaten || '-',
+                    kecamatan: data.kecamatan || '-',
+                    address: data.address || '-',
+                    vision: data.vision || '-',
+                    email: data.email,
+                    phone: data.phone,
+                    logo: data.logo,
+                    headName: data.headName,
+                    headPhoto: data.headPhoto,
+                    headMessage: data.headMessage,
+                    historyIntro: data.historyIntro
+                }
+            });
+        }
+
+        res.json(serializeData(profile));
     } catch (error) {
-        console.error(error);
+        console.error('updateProfile error:', error);
         res.status(500).json({ error: 'Server error' });
     }
 };

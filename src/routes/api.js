@@ -32,6 +32,21 @@ const {
 const {
     getAllMedia, getMediaById, uploadMedia, updateMedia, deleteMedia, bulkDeleteMedia
 } = require('../controllers/mediaController');
+const {
+    getHistoryVersions, createHistoryVersion, updateHistoryVersion, deleteHistoryVersion
+} = require('../controllers/historyController');
+const {
+    getInfographics, createInfographic, updateInfographic, deleteInfographic
+} = require('../controllers/infographicController');
+const {
+    getPPID, createPPID, updatePPID, deletePPID
+} = require('../controllers/ppidController');
+const {
+    getPageHeroes, getPageHeroByName, updatePageHero
+} = require('../controllers/pageController');
+const {
+    getIDM, getAllIDM, upsertIDM, deleteIDM
+} = require('../controllers/idmController');
 
 // ===== AUTH ROUTES =====
 router.post('/auth/register', register);
@@ -60,6 +75,12 @@ router.get('/missions', getMissions);
 router.post('/missions', authMiddleware, createMission);
 router.put('/missions/:id', authMiddleware, updateMission);
 router.delete('/missions/:id', authMiddleware, deleteMission);
+
+// ===== HISTORY =====
+router.get('/history', getHistoryVersions);
+router.post('/history', authMiddleware, createHistoryVersion);
+router.put('/history/:id', authMiddleware, updateHistoryVersion);
+router.delete('/history/:id', authMiddleware, deleteHistoryVersion);
 
 // ===== TOURISM =====
 router.get('/tourism', getTourism);
@@ -120,6 +141,29 @@ router.post('/products', authMiddleware, createProduct);
 router.put('/products/:id', authMiddleware, updateProduct);
 router.delete('/products/:id', authMiddleware, deleteProduct);
 
+// ===== INFOGRAPHICS =====
+router.get('/infographics', getInfographics);
+router.post('/infographics', authMiddleware, createInfographic);
+router.put('/infographics/:id', authMiddleware, updateInfographic);
+router.delete('/infographics/:id', authMiddleware, deleteInfographic);
+
+// ===== PPID =====
+router.get('/ppid', getPPID);
+router.post('/ppid', authMiddleware, createPPID);
+router.put('/ppid/:id', authMiddleware, updatePPID);
+router.delete('/ppid/:id', authMiddleware, deletePPID);
+
+// ===== PAGE HEROES =====
+router.get('/page-heroes', getPageHeroes);
+router.get('/page-heroes/:name', getPageHeroByName);
+router.put('/page-heroes/:page', authMiddleware, updatePageHero);
+
+// ===== IDM =====
+router.get('/idm', getIDM);
+router.get('/idm/all', getAllIDM);
+router.post('/idm', authMiddleware, upsertIDM);
+router.delete('/idm/:id', authMiddleware, deleteIDM);
+
 // ===== UPLOAD =====
 router.post('/upload', authMiddleware, upload.single('file'), uploadFile);
 router.post('/upload/multiple', authMiddleware, upload.array('files', 10), uploadMultiple);
@@ -134,3 +178,4 @@ router.delete('/media/:id', authMiddleware, deleteMedia);
 router.post('/media/bulk-delete', authMiddleware, bulkDeleteMedia);
 
 module.exports = router;
+

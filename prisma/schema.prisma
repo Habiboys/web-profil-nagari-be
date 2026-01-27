@@ -8,6 +8,7 @@ datasource db {
 }
 
 // ===== PROFIL NAGARI =====
+// ===== PROFIL NAGARI =====
 model NagariProfile {
   id            Int      @id @default(autoincrement())
   name          String   @db.VarChar(100)
@@ -29,33 +30,14 @@ model NagariProfile {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
-  missions      Mission[]
-  historyVersions HistoryVersion[]
-  jorongs       Jorong[]
-  geography     Geography?
-  demographics  Demographics[]
-  facilities    Facility[]
-  tourisms      Tourism[]
-  potensis      Potensi[]
-  commodities   Commodity[]
-  officials     Official[]
-  news          News[]
-  products      Product[]
-  galleries     Gallery[]
-  services      PublicService[]
-  assets        InfrastructureAsset[]
-
   @@map("nagari_profiles")
 }
 
 // ===== MISI =====
 model Mission {
   id        Int    @id @default(autoincrement())
-  nagariId  Int    @map("nagari_id")
   order     Int    @default(0)
   content   String @db.Text
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("missions")
 }
@@ -63,11 +45,8 @@ model Mission {
 // ===== SEJARAH =====
 model HistoryVersion {
   id        Int    @id @default(autoincrement())
-  nagariId  Int    @map("nagari_id")
   title     String @db.VarChar(100)
   content   String @db.Text
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("history_versions")
 }
@@ -75,13 +54,11 @@ model HistoryVersion {
 // ===== JORONG =====
 model Jorong {
   id          Int     @id @default(autoincrement())
-  nagariId    Int     @map("nagari_id")
   name        String  @db.VarChar(100)
   area        Decimal @db.Decimal(10, 2)
   distance    String? @db.VarChar(50)
   description String? @db.Text
 
-  nagari   NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
   landUses LandUse[]
 
   @@map("jorongs")
@@ -90,7 +67,6 @@ model Jorong {
 // ===== GEOGRAFIS =====
 model Geography {
   id            Int     @id @default(autoincrement())
-  nagariId      Int     @unique @map("nagari_id")
   boundaryNorth String? @map("boundary_north") @db.VarChar(255)
   boundarySouth String? @map("boundary_south") @db.VarChar(255)
   boundaryWest  String? @map("boundary_west") @db.VarChar(255)
@@ -100,8 +76,6 @@ model Geography {
   watershed     String? @db.VarChar(100)
   rainfall      Int?
   temperature   Int?
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("geography")
 }
@@ -123,14 +97,12 @@ model LandUse {
 // ===== DEMOGRAFI =====
 model Demographics {
   id              Int @id @default(autoincrement())
-  nagariId        Int @map("nagari_id")
   year            Int
   totalPopulation Int @map("total_population")
   totalFamilies   Int @map("total_families")
   maleCount       Int @map("male_count")
   femaleCount     Int @map("female_count")
 
-  nagari  NagariProfile       @relation(fields: [nagariId], references: [id], onDelete: Cascade)
   details DemographicDetail[]
 
   @@map("demographics")
@@ -153,13 +125,10 @@ model DemographicDetail {
 // ===== FASILITAS =====
 model Facility {
   id       Int     @id @default(autoincrement())
-  nagariId Int     @map("nagari_id")
   category String  @db.VarChar(50)
   type     String  @db.VarChar(50)
   count    Int
   note     String? @db.Text
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("facilities")
 }
@@ -167,13 +136,11 @@ model Facility {
 // ===== WISATA =====
 model Tourism {
   id          Int     @id @default(autoincrement())
-  nagariId    Int     @map("nagari_id")
   name        String  @db.VarChar(100)
   description String? @db.Text
   image       String? @db.VarChar(255)
   category    String? @db.VarChar(50)
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
+  location    String? @db.VarChar(255)
 
   @@map("tourisms")
 }
@@ -181,14 +148,11 @@ model Tourism {
 // ===== POTENSI NAGARI =====
 model Potensi {
   id          Int     @id @default(autoincrement())
-  nagariId    Int     @map("nagari_id")
   title       String  @db.VarChar(100)
   category    String  @db.VarChar(50)
   description String? @db.Text
   image       String? @db.VarChar(255)
   order       Int     @default(0)
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("potensis")
 }
@@ -196,13 +160,10 @@ model Potensi {
 // ===== KOMODITAS EKONOMI =====
 model Commodity {
   id         Int     @id @default(autoincrement())
-  nagariId   Int     @map("nagari_id")
   name       String  @db.VarChar(100)
   area       Decimal @db.Decimal(10, 2)
   production String? @db.VarChar(50)
   price      String? @db.VarChar(50)
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("commodities")
 }
@@ -210,14 +171,12 @@ model Commodity {
 // ===== PERANGKAT DESA =====
 model Official {
   id       Int     @id @default(autoincrement())
-  nagariId Int     @map("nagari_id")
   name     String  @db.VarChar(100)
   position String  @db.VarChar(100)
   image    String? @db.VarChar(255)
   parentId Int?    @map("parent_id")
   order    Int     @default(0)
 
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
   parent Official?     @relation("OfficialHierarchy", fields: [parentId], references: [id])
   children Official[]  @relation("OfficialHierarchy")
 
@@ -227,7 +186,6 @@ model Official {
 // ===== BERITA =====
 model News {
   id          Int       @id @default(autoincrement())
-  nagariId    Int       @map("nagari_id")
   title       String    @db.VarChar(255)
   slug        String    @unique @db.VarChar(255)
   content     String    @db.Text
@@ -238,7 +196,6 @@ model News {
   publishedAt DateTime? @map("published_at")
   createdAt   DateTime  @default(now()) @map("created_at")
 
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
   author User?         @relation(fields: [authorId], references: [id])
 
   @@map("news")
@@ -247,7 +204,6 @@ model News {
 // ===== PRODUK =====
 model Product {
   id          Int      @id @default(autoincrement())
-  nagariId    Int      @map("nagari_id")
   name        String   @db.VarChar(100)
   price       Decimal  @db.Decimal(12, 2)
   description String?  @db.Text
@@ -258,21 +214,16 @@ model Product {
   isActive    Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at")
 
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
-
   @@map("products")
 }
 
 // ===== GALERI =====
 model Gallery {
   id       Int     @id @default(autoincrement())
-  nagariId Int     @map("nagari_id")
   title    String? @db.VarChar(100)
   image    String  @db.VarChar(255)
   category String? @db.VarChar(50)
   order    Int     @default(0)
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("galleries")
 }
@@ -280,26 +231,21 @@ model Gallery {
 // ===== LAYANAN PUBLIK =====
 model PublicService {
   id          Int     @id @default(autoincrement())
-  nagariId    Int     @map("nagari_id")
   title       String  @db.VarChar(100)
   description String? @db.Text
   icon        String? @db.VarChar(50)
   url         String? @db.VarChar(255)
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("public_services")
 }
 
 // ===== ASET INFRASTRUKTUR =====
 model InfrastructureAsset {
-  id       Int    @id @default(autoincrement())
-  nagariId Int    @map("nagari_id")
-  category String @db.VarChar(100)
+  id       Int     @id @default(autoincrement())
+  name     String  @default("") @db.VarChar(255)
+  category String  @db.VarChar(100)
   value    BigInt
   year     Int
-
-  nagari NagariProfile @relation(fields: [nagariId], references: [id], onDelete: Cascade)
 
   @@map("infrastructure_assets")
 }
@@ -330,3 +276,55 @@ model Media {
 
   @@map("media")
 }
+
+// ===== INFOGRAFIS =====
+model Infographic {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(100)
+  image       String   @db.VarChar(255)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("infographics")
+}
+
+// ===== PPID (Pejabat Pengelola Informasi dan Dokumentasi) =====
+model PPID {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  file        String?  @db.VarChar(255) // File or URL
+  type        String   @db.VarChar(50) // e.g., Berkala, Serta Merta, Setiap Saat
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("ppid")
+}
+
+// ===== PAGE SETTINGS (HERO IMAGES) =====
+model PageHero {
+  id       Int     @id @default(autoincrement())
+  page     String  @unique @db.VarChar(50) // e.g., 'home', 'profile', 'institutions'
+  image    String  @db.VarChar(255)
+  title    String? @db.VarChar(100)
+  subtitle String? @db.VarChar(255)
+
+  @@map("page_heroes")
+}
+
+// ===== IDM (Indeks Desa Membangun) =====
+model IDM {
+  id           Int      @id @default(autoincrement())
+  year         Int
+  score        Decimal  @db.Decimal(5, 4)
+  status       String   @db.VarChar(50) // e.g., Mandiri, Maju, Berkembang
+  scoreSocial  Decimal  @map("score_social") @db.Decimal(5, 4) // IKS
+  scoreEconomy Decimal  @map("score_economy") @db.Decimal(5, 4) // IKE
+  scoreEnv     Decimal  @map("score_env") @db.Decimal(5, 4) // IKL
+  prevScore    Decimal? @map("prev_score") @db.Decimal(5, 4)
+  analysis     String?  @db.Text
+  reportFile   String?  @map("report_file") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("idm")
+}
+
