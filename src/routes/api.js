@@ -30,7 +30,7 @@ const {
     getAssets, createAsset, updateAsset, deleteAsset
 } = require('../controllers/additionalController');
 const {
-    getAllMedia, getMediaById, uploadMedia, updateMedia, deleteMedia, bulkDeleteMedia
+    getAllMedia, getMediaById, uploadMedia, uploadLogo, updateMedia, deleteMedia, bulkDeleteMedia
 } = require('../controllers/mediaController');
 const {
     getHistoryVersions, createHistoryVersion, updateHistoryVersion, deleteHistoryVersion
@@ -173,6 +173,7 @@ router.delete('/upload/:type/:filename', authMiddleware, deleteFile);
 router.get('/media', authMiddleware, getAllMedia);
 router.get('/media/:id', authMiddleware, getMediaById);
 router.post('/media', authMiddleware, upload.single('file'), uploadMedia);
+router.post('/media/upload-logo', authMiddleware, upload.single('file'), uploadLogo); // Logo upload tanpa konversi webp
 router.put('/media/:id', authMiddleware, updateMedia);
 router.delete('/media/:id', authMiddleware, deleteMedia);
 router.post('/media/bulk-delete', authMiddleware, bulkDeleteMedia);

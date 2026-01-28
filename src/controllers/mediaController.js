@@ -81,6 +81,9 @@ const uploadMedia = async (req, res) => {
         // Process image with sharp
         let sharpInstance = sharp(originalPath);
 
+        // Auto-rotate based on EXIF orientation to fix rotation issues
+        sharpInstance = sharpInstance.rotate();
+
         // Apply crop if cropData is provided
         if (cropData) {
             try {
@@ -229,10 +232,62 @@ const bulkDeleteMedia = async (req, res) => {
     }
 };
 
+// Upload logo WITHOUT WebP conversion (preserves original format for favicon/navbar)
+const uploadLogo = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'File tidak ditemukan' });
+        }
+
+        const { alt } = req.body;
+        const originalPath = req.file.path;
+        const originalExtension = path.extname(req.file.originalname);
+        const originalName = path.parse(req.file.originalname).name;
+        const timestamp = Date.now();
+        const newFilename = `logo-${originalName}-${timestamp}${originalExtension}`;
+        const finalPath = path.join(__dirname, '../../uploads/media', newFilename);
+
+        // Ensure uploads/media directory exists
+        const mediaDir = path.join(__dirname, '../../uploads/media');
+        if (!fs.existsSync(mediaDir)) {
+            fs.mkdirSync(mediaDir, { recursive: true });
+        }
+
+        // Move file without conversion (keep original format)
+        fs.renameSync(originalPath, finalPath);
+
+        // Get file stats
+        const stats = fs.statSync(finalPath);
+
+        // Create URL path for accessing the file
+        const urlPath = `/uploads/media/${newFilename}`;
+
+        const media = await prisma.media.create({
+            data: {
+                filename: newFilename,
+                path: urlPath,
+                mimetype: req.file.mimetype,
+                size: stats.size,
+                alt: alt || 'Website Logo'
+            }
+        });
+
+        res.status(201).json(media);
+    } catch (error) {
+        console.error('uploadLogo error:', error);
+        // Clean up file if exists
+        if (req.file && req.file.path && fs.existsSync(req.file.path)) {
+            fs.unlinkSync(req.file.path);
+        }
+        res.status(500).json({ error: 'Gagal mengupload logo' });
+    }
+};
+
 module.exports = {
     getAllMedia,
     getMediaById,
     uploadMedia,
+    uploadLogo,
     updateMedia,
     deleteMedia,
     bulkDeleteMedia
